@@ -21,7 +21,7 @@ Authoring, versioning, and maintenance standards live in
 | Skill | Category | Version | Purpose | Depends On |
 | --- | --- | --- | --- | --- |
 | [`ceph-dashboard-standards`](skills/ceph-dashboard-standards/SKILL.md) | Ceph Dashboard | v0.1 | Coding + review standards for `src/pybind/mgr/dashboard` (Python backend + Angular frontend). | — |
-| [`pr-code-review`](skills/pr-code-review/SKILL.md) | Ceph Dashboard | v0.3 | Review a PR / diff against the dashboard standards and emit concise, severity-ordered findings with an AI attribution banner. | `ceph-dashboard-standards` |
+| [`pr-code-review`](skills/pr-code-review/SKILL.md) | Ceph Dashboard | v0.4 | Review a PR / diff against the dashboard standards, emit concise severity-ordered findings with an AI attribution banner, and post them to the PR via `gh` when authenticated. | `ceph-dashboard-standards` |
 
 When you add, bump, rename, or remove a skill, update this table in the same
 commit (see `AGENTS.md` §3).
