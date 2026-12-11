@@ -7,19 +7,49 @@ no custom sync scripts, no external symlinks.
 
 ## Structure
 
-```
-skills/
-├── ceph-dashboard-standards/   # The mgr/dashboard coding + review standards
-│   └── SKILL.md
-└── pr-code-review/             # PR / diff review workflow (loads the standards)
-    └── SKILL.md
-```
-
 Each skill is a self-contained directory with a `SKILL.md` carrying YAML
-frontmatter (`name`, `description`) and a `[Skill Active: <name> | v0.1]`
+frontmatter (`name`, `description`, `version`) and a `[Skill Active: <name> | vX.Y]`
 activation header. Any skill-specific docs live inside that skill's own
 `references/` subfolder as real files — never as symlinks pointing outside the
 skill directory, so `npx skills add` always copies them intact.
+
+Authoring, versioning, and maintenance standards live in
+[`AGENTS.md`](AGENTS.md) (the single source of truth for all agents).
+
+## Skills catalog
+
+| Skill | Category | Version | Purpose | Depends On |
+| --- | --- | --- | --- | --- |
+| [`ceph-dashboard-standards`](skills/ceph-dashboard-standards/SKILL.md) | Ceph Dashboard | v0.1 | Coding + review standards for `src/pybind/mgr/dashboard` (Python backend + Angular frontend). | — |
+| [`pr-code-review`](skills/pr-code-review/SKILL.md) | Ceph Dashboard | v0.3 | Review a PR / diff against the dashboard standards and emit concise, severity-ordered findings with an AI attribution banner. | `ceph-dashboard-standards` |
+
+When you add, bump, rename, or remove a skill, update this table in the same
+commit (see `AGENTS.md` §3).
+
+## Validation
+
+Every skill is checked against the conventions in [`AGENTS.md`](AGENTS.md) by a
+zero-dependency, stdlib-only validator. Run it before you commit:
+
+```bash
+python3 scripts/validate_skills.py          # must report 0 errors
+npx skills add . --list                     # confirm the CLI discovers all skills
+```
+
+The validator dynamically discovers every skill under `skills/` (no hardcoded
+names) and enforces: kebab-case dir ↔ frontmatter `name`, a non-empty
+`description` with a `Do NOT` boundary, three-way version sync (frontmatter ↔
+`[Skill Active: … | vX.Y]` header ↔ this README's catalog), `npx skills`
+portability (no broken or escaping symlinks, no dangling `references/` or
+`../<sibling>/SKILL.md` links), hygiene/safety (no hardcoded `/home`/`/Users`
+paths or leaked secrets), and the AI attribution banner on review/audit skills.
+
+Useful flags: `--base-ref <ref>` (warn when a skill changed without a version
+bump), `--github-actions` (emit `::error`/`::warning` annotations),
+`--strict-warnings` (exit non-zero on warnings too).
+
+The same checks run in CI on every pull request and push to `main` via
+[`.github/workflows/validate-skills.yml`](.github/workflows/validate-skills.yml).
 
 ## Install / update
 

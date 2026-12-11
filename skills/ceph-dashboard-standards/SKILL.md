@@ -4,6 +4,7 @@ description: >
   Use when writing, refactoring, or reviewing code in `src/pybind/mgr/dashboard`
   (the Ceph Dashboard Python backend + Angular frontend). Do NOT use for other
   Ceph modules, repo-wide concerns, or unrelated repositories.
+version: 0.1
 ---
 
 `[Skill Active: ceph-dashboard-standards | v0.1]`
