@@ -2,8 +2,7 @@
 name: pr-code-review
 description: >
   Use when asked to review a GitHub PR, git diff, or staged changes.
-  Do NOT use for writing new features from scratch.
-version: 0.3
+  Do NOT use for writing new features from scratch.s
 ---
 
 ## Activation Check
