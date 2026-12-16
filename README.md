@@ -21,6 +21,8 @@ Authoring, versioning, and maintenance standards live in
 | Skill | Category | Version | Purpose | Depends On |
 | --- | --- | --- | --- | --- |
 | [`ceph-dashboard-standards`](skills/ceph-dashboard-standards/SKILL.md) | Ceph Dashboard | v0.1 | Coding + review standards for `src/pybind/mgr/dashboard` (Python backend + Angular frontend). | — |
+| [`figma-design-mcp`](skills/figma-design-mcp/SKILL.md) | Generic | v0.1 | Implement Figma designs into Angular/Carbon code using Figma MCP and IBM Carbon Design System. | — |
+| [`jira-task-runner`](skills/jira-task-runner/SKILL.md) | Generic | v0.1 | Fetch, triage, and implement assigned Jira issues, detecting linked Figma designs and applying Carbon Angular components. | `figma-design-mcp` |
 | [`pr-code-review`](skills/pr-code-review/SKILL.md) | Ceph Dashboard | v0.4 | Review a PR / diff against the dashboard standards, emit concise severity-ordered findings with an AI attribution banner, and post them to the PR via `gh` when authenticated. | `ceph-dashboard-standards` |
 
 When you add, bump, rename, or remove a skill, update this table in the same
@@ -51,7 +53,7 @@ bump), `--github-actions` (emit `::error`/`::warning` annotations),
 The same checks run in CI on every pull request and push to `main` via
 [`.github/workflows/validate-skills.yml`](.github/workflows/validate-skills.yml).
 
-## Install / update
+## Install / update skills
 
 Run these from inside the target repo (e.g. your `ceph/ceph` checkout). The
 `-a` flag selects the agent target — supported values include `bob` (IBM Bob),
@@ -67,14 +69,56 @@ npx skills update
 
 `<repo-path-or-url>` can be a local path to this repo or its Git URL.
 
+## MCP server setup
+
+This repository provides pre-configured MCP server definitions ([`mcp.json.example`](mcp.json.example)) for **Figma**, **Carbon Design System**, and **Jira**.
+
+### 1. Configure credentials
+
+Copy [`.env.example`](.env.example) to `.env` in your workspace and populate your API tokens:
+
+```bash
+cp .env.example .env
+```
+
+Ensure these variables are exported in your environment (or shell profile):
+- `FIGMA_ACCESS_TOKEN`: Figma Personal Access Token.
+- `CARBON_MCP_TOKEN` & `CARBON_MCP_SESSION`: Carbon MCP session token and ID.
+- `JIRA_URL`, `JIRA_USERNAME`, `JIRA_API_TOKEN`: Atlassian Jira credentials.
+
+### 2. Configure MCP for your agent
+
+Run the setup helper script to copy the configuration for your agent/IDE:
+
+```bash
+# In this repo (defaults to IBM Bob):
+./scripts/setup_mcp.sh
+
+# Or configure a target project (e.g. ceph) with short flags (-a / -d):
+./scripts/setup_mcp.sh -a bob -d /path/to/ceph
+./scripts/setup_mcp.sh -a claude -d /path/to/ceph
+./scripts/setup_mcp.sh -a cursor -d /path/to/ceph
+./scripts/setup_mcp.sh -a vscode -d /path/to/ceph
+./scripts/setup_mcp.sh -a all -d /path/to/ceph
+
+# Or using full flags (--agent / --dir):
+./scripts/setup_mcp.sh --agent bob --dir /path/to/ceph
+```
+
+Alternatively, copy [`mcp.json.example`](mcp.json.example) manually to your agent's config path (e.g., `.bob/mcp.json`, `.claude/mcp.json`, `.cursor/mcp.json`, or `.vscode/mcp.json`).
+
 ## Keep the target repo's `git status` clean
 
-`npx skills` writes installed skills into agent-specific folders in the target
-repo. Add these three lines to the target repo's `.git/info/exclude` so upstream
-repos like `ceph/ceph` stay clean (this is local-only and never committed):
+`npx skills` and MCP setup write local agent folders and environment files. Add these lines to the target repo's `.git/info/exclude` (or `.gitignore`) so upstream repos like `ceph/ceph` stay clean (this is local-only and never committed):
 
 ```
 .bob/
+.claude/
+.cursor/
+.vscode/mcp.json
 .agents/
 skills-lock.json
+.env
+mcp.json
+.mcp.json
 ```
