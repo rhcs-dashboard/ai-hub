@@ -23,7 +23,7 @@ Authoring, versioning, and maintenance standards live in
 | [`ceph-dashboard-standards`](skills/ceph-dashboard-standards/SKILL.md) | Ceph Dashboard | v0.1 | Coding + review standards for `src/pybind/mgr/dashboard` (Python backend + Angular frontend). | — |
 | [`figma-design-mcp`](skills/figma-design-mcp/SKILL.md) | Generic | v0.1 | Implement Figma designs into Angular/Carbon code using Figma MCP and IBM Carbon Design System. | — |
 | [`jira-task-runner`](skills/jira-task-runner/SKILL.md) | Generic | v0.1 | Fetch, triage, and implement assigned Jira issues, detecting linked Figma designs and applying Carbon Angular components. | `figma-design-mcp` |
-| [`pr-code-review`](skills/pr-code-review/SKILL.md) | Ceph Dashboard | v0.4 | Review a PR / diff against the dashboard standards, emit concise severity-ordered findings with an AI attribution banner, and post them to the PR via `gh` when authenticated. | `ceph-dashboard-standards` |
+| [`pr-code-review`](skills/pr-code-review/SKILL.md) | Ceph Dashboard | v0.5 | Review a PR / diff against the dashboard standards plus the vendored upstream docs it needs (SubmittingPatches, dashboard dev guide, AI policy, Ceph REST API) and Carbon / Angular UI references (SCSS, a11y), emit concise severity-ordered findings with an AI attribution banner, and post them to the PR via `gh` when authenticated. | `ceph-dashboard-standards` |
 
 When you add, bump, rename, or remove a skill, update this table in the same
 commit (see `AGENTS.md` §3).

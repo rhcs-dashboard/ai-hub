@@ -3,17 +3,17 @@ name: pr-code-review
 description: >
   Use when asked to review a GitHub PR, git diff, or staged changes.
   Do NOT use for writing new features from scratch.
-version: 0.4
+version: 0.5
 ---
 
 ## Activation Check
-Start your first line with: `[Skill Active: pr-code-review | v0.4]`
+Start your first line with: `[Skill Active: pr-code-review | v0.5]`
 
 ## AI Attribution (required)
 Immediately under the `[Skill Active: ...]` line, every review MUST open with this
 banner:
 
-> **Reviewed by:** <Agent / Tool> (<Model>) | **Skill:** pr-code-review v0.4
+> **Reviewed by:** <Agent / Tool> (<Model>) | **Skill:** pr-code-review v0.5
 
 For any standalone, pasted, or GitHub-posted review or inline comment (including
 anything posted via `gh`), prefix it with the compact header:
@@ -28,13 +28,14 @@ anything posted via `gh`), prefix it with the compact header:
   parenthetical) instead of guessing.
 
 ## Setup & Diff Retrieval
-1. Read `../ceph-dashboard-standards/SKILL.md` first (fallback: `.bob/skills/ceph-dashboard-standards/SKILL.md` or `.agents/skills/ceph-dashboard-standards/SKILL.md`). If missing, stop and report the missing skill.
-2. Fetch the patch without modifying tracked files:
+1. Read `../ceph-dashboard-standards/SKILL.md` (fallback: `.bob/skills/ceph-dashboard-standards/SKILL.md` or `.agents/skills/ceph-dashboard-standards/SKILL.md`). If it cannot be loaded, **stop and report it**.
+2. Read `references/ceph-review-checklist.md` (commits/DCO, PR hygiene, docs, REST API, frontend UX). Open `references/upstream/` files (index in its `README.md`) only to confirm a rule, by line range. If the diff touches `frontend/` (`.scss`, `.html`, `.ts` UI), also read `references/carbon-ui-checklist.md` (minimal component-scoped SCSS, Carbon tokens/components, Angular style, a11y); its sources are indexed in `references/carbon/README.md`. This skill covers `src/pybind/mgr/dashboard` PRs only; use no docs beyond those listed in these references.
+3. Fetch the patch without modifying tracked files:
    - Try `gh pr diff <num>` (and `gh pr view <num> --json commits` if needed).
    - If `gh` fails or returns 401, fetch the `.patch` URL directly to stdout:
      `curl -sL https://patch-diff.githubusercontent.com/raw/<owner>/<repo>/pull/<num>.patch`
    - **Never write files to `/tmp` or outside the workspace.** If a patch is too large for stdout, write it temporarily to `.git/.pr-review.patch`, read it from there, and delete it when done.
-3. Inspect surrounding local code only when needed to verify types, shared components, or callers.
+4. Inspect surrounding local code only when needed to verify types, shared components, or callers.
 
 ## Output Rules (Strict)
 - **Exceptions only:** Do NOT list passing checks, empty categories, or "No custom CSS added" sections. Omit any section that has no findings.
@@ -43,7 +44,7 @@ anything posted via `gh`), prefix it with the compact header:
 
 ## Output Format
 
-> **Reviewed by:** <Agent / Tool> (<Model>) | **Skill:** pr-code-review v0.4
+> **Reviewed by:** <Agent / Tool> (<Model>) | **Skill:** pr-code-review v0.5
 
 **Summary:** <1 sentence on what the PR changes>
 **Verdict:** `Approve` | `Approve with nits` | `Request changes`
@@ -56,7 +57,9 @@ For every finding, use this exact format ordered by severity (`Blocker` → `Arc
   - **Fix:** <Concrete 1-line fix or short fenced code suggestion.>
 
 ### Commit & Scope Checks (include ONLY if violated)
-- Flag only if commit subject (`mgr/dashboard: <imperative>`), `Signed-off-by`, or PR scope (unrelated file edits) fails.
+- Flag only violations of checklist §1–§3: commit title (`mgr/dashboard: <imperative>`, ≤72 chars), `Signed-off-by`, `Fixes:` placement, PR title/description, missing docs/tests, or PR scope (unrelated file edits).
+- Apply `carbon-ui-checklist.md` to frontend changes; flag new SCSS that Carbon components, tokens or utilities could replace.
+- Apply checklist §4 (REST API) to any change under `controllers/` or `openapi.yaml`.
 
 ## Posting to GitHub (when `gh` is authenticated)
 
@@ -93,7 +96,7 @@ JSON
 
 ### 3. Payload & attribution rules
 - **Top-level `body`** starts with the attribution banner
-  `> **Reviewed by:** <Agent / Tool> (<Model>) | **Skill:** pr-code-review v0.4`,
+  `> **Reviewed by:** <Agent / Tool> (<Model>) | **Skill:** pr-code-review v0.5`,
   then the 1-sentence summary, the verdict, and any general / commit / scope /
   out-of-diff findings (each with its `file:line` reference).
 - **Each `comments` entry** includes `path`, `line` (a new-file line number that
